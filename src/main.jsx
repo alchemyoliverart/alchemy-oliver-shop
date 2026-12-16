@@ -5,6 +5,10 @@ import { HelmetProvider } from 'react-helmet-async'
 import App from './App.jsx'
 import { CartProvider } from './CartContext.jsx'
 import ErrorBoundary from './ErrorBoundary.jsx'
+import { applyPageZoom } from './viewport.js'
+
+applyPageZoom()
+window.addEventListener('resize', applyPageZoom)
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

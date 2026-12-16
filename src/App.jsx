@@ -14,6 +14,7 @@ import RefundPolicy from './RefundPolicy.jsx';
 import Terms from './Terms.jsx';
 import { Helmet } from 'react-helmet-async';
 import projects, { altTextFor, thumbFor } from './projects.js';
+import { isPhone, pageZoom } from './viewport.js';
 import './App.css';
 
 const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' fill='%23D9D9D9'/%3E%3C/svg%3E";
@@ -51,9 +52,10 @@ function SplashScreen({ onComplete }) {
 // One print already on the table when the homepage loads (desktop only —
 // the collage is hidden on mobile). Sits in the gap between the two panels.
 function initialCollage() {
-  if (typeof window === 'undefined' || window.innerWidth < 768) return [];
+  if (typeof window === 'undefined' || isPhone()) return [];
   const p = projects[0];
-  const left = Math.max(28, 50 - (19000 / window.innerWidth));
+  const layoutWidth = window.innerWidth / pageZoom();
+  const left = Math.max(28, 50 - (19000 / layoutWidth));
   return [{ id: p.id, src: p.images[0], title: p.title, rotation: -4, top: 12, left, dragX: 0, dragY: 0 }];
 }
 
@@ -106,8 +108,11 @@ function HomePage({ mobileExpandedIds, setMobileExpandedIds, splashDone }) {
   useEffect(() => {
     const handleMouseMove = (e) => {
       if (!dragging.current) return;
-      const dx = e.clientX - dragging.current.startMouseX;
-      const dy = e.clientY - dragging.current.startMouseY;
+      // Mouse moves are in screen pixels; divide by the page scale so the
+      // print stays under the cursor when the layout is scaled down.
+      const z = pageZoom();
+      const dx = (e.clientX - dragging.current.startMouseX) / z;
+      const dy = (e.clientY - dragging.current.startMouseY) / z;
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) hasDragged.current = true;
       const { id, startDragX, startDragY } = dragging.current;
       setCollageImages(prev => prev.map(item =>
@@ -232,7 +237,7 @@ function HomePage({ mobileExpandedIds, setMobileExpandedIds, splashDone }) {
                   className={`project-item-compact ${collageImages.some(img => img.id === project.id) ? 'active' : ''} ${mobileExpandedIds.has(project.id) ? 'mobile-active' : ''}`}
                   role="button"
                   onClick={() => {
-                    if (window.innerWidth < 768) {
+                    if (isPhone()) {
                       setMobileExpandedIds(prev => {
                         const next = new Set(prev);
                         next.has(project.id) ? next.delete(project.id) : next.add(project.id);
@@ -455,7 +460,7 @@ function App() {
 
   // On phones, the homepage opens with every print already shown.
   const allPrintsOnMobile = () =>
-    typeof window !== 'undefined' && window.innerWidth < 768
+    isPhone()
       ? new Set(projects.map(p => p.id))
       : new Set();
   const [mobileExpandedIds, setMobileExpandedIds] = useState(() =>
