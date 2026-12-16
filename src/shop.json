@@ -1,0 +1,29 @@
+{
+  "_note": "Prices, stock and shipping. Checkout (api/create-checkout-session.js) reads this file, so prices here are what customers are charged. Lower 'remaining' by hand as prints sell; at 0 that size shows as sold out.",
+  "prices": { "A3": 280, "A2": 420, "A1": 600 },
+  "editionSize": 10,
+  "borders": ["white border", "no border"],
+  "maxQuantity": 3,
+  "prints": {
+    "1": { "title": "petals, pixels, and memory_orchid", "soldOut": false, "remaining": { "A3": 10, "A2": 10, "A1": 10 } },
+    "2": { "title": "another fragment_orchid", "soldOut": false, "remaining": { "A3": 10, "A2": 10, "A1": 10 } },
+    "4": { "title": "home_grown01", "soldOut": false, "remaining": { "A3": 10, "A2": 10, "A1": 10 } },
+    "5": { "title": "oh_poppies_polaroid", "soldOut": false, "remaining": { "A3": 10, "A2": 10, "A1": 10 } }
+  },
+  "shipping": {
+    "australia": {
+      "countries": ["AU"],
+      "options": [
+        { "name": "AU Standard", "amount": 15, "days": [5, 10] },
+        { "name": "AU Express", "amount": 30, "days": [2, 4] }
+      ]
+    },
+    "international": {
+      "countries": ["NZ", "US", "CA", "GB", "IE", "DE", "FR", "IT", "ES", "NL", "BE", "AT", "CH", "SE", "NO", "DK", "FI", "PT", "PL", "GR", "JP", "SG", "HK", "KR", "TW"],
+      "options": [
+        { "name": "International Standard", "amount": 45, "days": [10, 21] },
+        { "name": "International Express", "amount": 85, "days": [5, 10] }
+      ]
+    }
+  }
+}

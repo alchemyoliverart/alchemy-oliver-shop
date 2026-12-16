@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import shop from './shop.json';
 
 const CartContext = createContext();
 
@@ -48,7 +49,8 @@ export function CartProvider({ children }) {
 
   const clearCart = () => setItems([]);
 
-  const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  // Prices from shop.json (same as checkout), not whatever was saved in the cart.
+  const total = items.reduce((sum, i) => sum + (shop.prices[i.size] || i.price) * i.quantity, 0);
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
 
   return (

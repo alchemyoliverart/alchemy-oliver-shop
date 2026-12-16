@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import projects, { altTextFor } from './projects.js';
+import shop from './shop.json';
 import { useCart } from './CartContext.jsx';
 
 const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' fill='%23D9D9D9'/%3E%3C/svg%3E";
@@ -17,10 +18,11 @@ function PrintPage() {
   const touchStartX = useRef(null);
   const { addItem } = useCart();
 
-  const prices = { A3: 280, A2: 420, A1: 600 };
+  const prices = shop.prices;
   const currentPrice = prices[selectedSize];
   const project = projects.find(p => p.id === parseInt(id));
   const remainingForSize = project?.remaining?.[selectedSize];
+  const sizeSoldOut = remainingForSize === 0;
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
@@ -40,6 +42,7 @@ function PrintPage() {
   };
 
   const handleAddToCart = () => {
+    if (sizeSoldOut) return;
     addItem({
       id: project.id,
       title: project.title,
@@ -47,7 +50,7 @@ function PrintPage() {
       border: selectedBorder,
       price: prices[selectedSize],
       image: project.images[0],
-      quantity,
+      quantity: remainingForSize != null ? Math.min(quantity, remainingForSize) : quantity,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
@@ -62,7 +65,7 @@ function PrintPage() {
   const otherProjects = projects.filter(p => p.id !== project.id);
 
   const pageTitle = `${project.title} — Limited Edition Fine Art Print | Alchemy Oliver`;
-  const pageDescription = `${project.description.replace(/\n+/g, ' ').trim().slice(0, 155)} — limited edition of 10 per size, hand-signed archival print by Alchemy Oliver.`;
+  const pageDescription = `${project.description.replace(/\n+/g, ' ').trim().slice(0, 155)} — limited edition of ${shop.editionSize} per size, hand-signed archival print by Alchemy Oliver.`;
   const pageUrl = `https://www.alchemyoliver.com/print/${project.id}`;
   const pageImage = `https://www.alchemyoliver.com${project.images[0]}`;
 
@@ -165,7 +168,7 @@ function PrintPage() {
           <div className="print-options">
             <div className="print-price">${currentPrice} <span className="keep-case">AUD</span></div>
             <div className="print-edition">
-              <em>limited edition of 10 per size{remainingForSize != null && !project.soldOut && <> · <span className="keep-case">{selectedSize}</span>: {remainingForSize} of 10 remaining</>}</em>
+              <em>limited edition of {shop.editionSize} per size{remainingForSize != null && !project.soldOut && <> · <span className="keep-case">{selectedSize}</span>: {sizeSoldOut ? 'sold out' : `${remainingForSize} of ${shop.editionSize} remaining`}</>}</em>
             </div>
 
             <div className="option-group">
@@ -175,7 +178,7 @@ function PrintPage() {
                   <button
                     key={size}
                     className={`option-btn ${selectedSize === size ? 'active' : ''}`}
-                    onClick={() => setSelectedSize(size)}
+                    onClick={() => { setSelectedSize(size); setQuantity(1); }}
                   >
                     {size}
                   </button>
@@ -186,7 +189,7 @@ function PrintPage() {
             <div className="option-group">
               <div className="option-label">quantity</div>
               <div className="option-buttons">
-                {[1, 2, 3].map(n => (
+                {[1, 2, 3].filter(n => remainingForSize == null || n <= Math.max(1, remainingForSize)).map(n => (
                   <button
                     key={n}
                     className={`option-btn ${quantity === n ? 'active' : ''}`}
@@ -215,8 +218,8 @@ function PrintPage() {
 
           </div>
 
-          {project.soldOut
-            ? <span className="dm-button dm-button-sold">sold out</span>
+          {project.soldOut || sizeSoldOut
+            ? <span className="dm-button dm-button-sold">{project.soldOut ? 'sold out' : <><span className="keep-case">{selectedSize}</span> sold out</>}</span>
             : <button className="dm-button" onClick={handleAddToCart}>
                 {added ? 'added to cart ✓' : 'add to cart'}
               </button>

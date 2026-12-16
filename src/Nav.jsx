@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useCart } from './CartContext.jsx';
+import shop from './shop.json';
 
 const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' fill='%23D9D9D9'/%3E%3C/svg%3E";
 
@@ -13,6 +14,14 @@ function Nav() {
   const [cartOpen, setCartOpen] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState(null);
+  const [region, setRegion] = useState(() => {
+    try { return localStorage.getItem('shippingRegion') || 'australia'; } catch { return 'australia'; }
+  });
+  const chooseRegion = (r) => {
+    setRegion(r);
+    try { localStorage.setItem('shippingRegion', r); } catch {}
+  };
+  const shippingFrom = Math.min(...shop.shipping[region].options.map(o => o.amount));
   const cartRef = useRef(null);
 
   useEffect(() => {
@@ -33,13 +42,14 @@ function Nav() {
       const res = await fetch('/api/create-checkout-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        // Only what was chosen; checkout sets the prices itself.
         body: JSON.stringify({
+          region,
           items: items.map(item => ({
-            title: item.title,
+            id: item.id,
             size: item.size,
             border: item.border,
-            amount: item.price,
-            imageUrl: window.location.origin + item.image,
+            image: item.image,
             quantity: item.quantity,
           })),
         }),
@@ -106,7 +116,7 @@ function Nav() {
                             <span className="cart-item-detail">{item.size} · {item.border}</span>
                           </div>
                         </div>
-                        <span className="cart-item-price">${item.price * item.quantity}</span>
+                        <span className="cart-item-price">${(shop.prices[item.size] || item.price) * item.quantity}</span>
                         <button
                           className="cart-item-remove"
                           onClick={(e) => { e.stopPropagation(); removeItem(item.id, item.size, item.border); }}
@@ -114,10 +124,23 @@ function Nav() {
                       </div>
                     ))}
                   </div>
+                  <div className="cart-shipping">
+                    <span className="cart-shipping-label">shipping to</span>
+                    <div className="cart-shipping-options">
+                      {[['australia', 'australia'], ['international', 'international']].map(([key, label]) => (
+                        <button
+                          key={key}
+                          className={`cart-region-btn ${region === key ? 'active' : ''}`}
+                          onClick={(e) => { e.stopPropagation(); chooseRegion(key); }}
+                        >{label}</button>
+                      ))}
+                    </div>
+                  </div>
                   <div className="cart-total">
                     <span>total</span>
-                    <span>${total}</span>
+                    <span>${total} <span className="keep-case">AUD</span></span>
                   </div>
+                  <p className="cart-shipping-note">+ shipping from <span className="keep-case">A${shippingFrom}</span>, chosen at checkout</p>
                   {checkoutError && (
                     <p className="cart-error">{checkoutError}</p>
                   )}
