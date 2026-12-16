@@ -20,6 +20,7 @@ function PrintPage() {
   const prices = { A3: 280, A2: 420, A1: 600 };
   const currentPrice = prices[selectedSize];
   const project = projects.find(p => p.id === parseInt(id));
+  const remainingForSize = project?.remaining?.[selectedSize];
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
@@ -61,7 +62,7 @@ function PrintPage() {
   const otherProjects = projects.filter(p => p.id !== project.id);
 
   const pageTitle = `${project.title} — Limited Edition Fine Art Print | Alchemy Oliver`;
-  const pageDescription = `${project.description.replace(/\n+/g, ' ').trim().slice(0, 155)} — limited edition of 10, hand-signed archival print by Alchemy Oliver.`;
+  const pageDescription = `${project.description.replace(/\n+/g, ' ').trim().slice(0, 155)} — limited edition of 10 per size, hand-signed archival print by Alchemy Oliver.`;
   const pageUrl = `https://www.alchemyoliver.com/print/${project.id}`;
   const pageImage = `https://www.alchemyoliver.com${project.images[0]}`;
 
@@ -162,8 +163,10 @@ function PrintPage() {
           )}
 
           <div className="print-options">
-            <div className="print-price">${currentPrice}</div>
-            <div className="print-edition"><em>Limited edition of 10</em></div>
+            <div className="print-price">${currentPrice} <span className="keep-case">AUD</span></div>
+            <div className="print-edition">
+              <em>limited edition of 10 per size{remainingForSize != null && !project.soldOut && <> · <span className="keep-case">{selectedSize}</span>: {remainingForSize} of 10 remaining</>}</em>
+            </div>
 
             <div className="option-group">
               <div className="option-label">size</div>
@@ -226,6 +229,9 @@ function PrintPage() {
               </p>
               <p className="print-fine-print">
                 printed with archival pigment inks on museum-grade baryta paper for exceptional colour, deep blacks, and long-term stability.
+              </p>
+              <p className="print-fine-print">
+                shipping: A$15 within Australia, international from A$45.
               </p>
               <p className="print-fine-print">
                 orders are fulfilled with care. from printing to signing to packaging, each piece is given the time it deserves. typically 2–3 weeks before despatch.

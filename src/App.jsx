@@ -13,7 +13,7 @@ import PrivacyPolicy from './PrivacyPolicy.jsx';
 import RefundPolicy from './RefundPolicy.jsx';
 import Terms from './Terms.jsx';
 import { Helmet } from 'react-helmet-async';
-import projects, { altTextFor } from './projects.js';
+import projects, { altTextFor, thumbFor } from './projects.js';
 import './App.css';
 
 const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' fill='%23D9D9D9'/%3E%3C/svg%3E";
@@ -48,8 +48,17 @@ function SplashScreen({ onComplete }) {
   );
 }
 
+// One print already on the table when the homepage loads (desktop only —
+// the collage is hidden on mobile). Sits in the gap between the two panels.
+function initialCollage() {
+  if (typeof window === 'undefined' || window.innerWidth < 768) return [];
+  const p = projects[0];
+  const left = Math.max(28, 50 - (19000 / window.innerWidth));
+  return [{ id: p.id, src: p.images[0], title: p.title, rotation: -4, top: 12, left, dragX: 0, dragY: 0 }];
+}
+
 function HomePage({ mobileExpandedIds, setMobileExpandedIds, splashDone }) {
-  const [collageImages, setCollageImages] = useState([]);
+  const [collageImages, setCollageImages] = useState(initialCollage);
   const [draggingId, setDraggingId] = useState(null);
   const [polaroidFanned, setPolaroidFanned] = useState(false);
   const [subEmail, setSubEmail] = useState('');
@@ -235,6 +244,7 @@ function HomePage({ mobileExpandedIds, setMobileExpandedIds, splashDone }) {
                   }}
                 >
                   <span className="project-number-compact">{String(index + 1).padStart(2, '0')}</span>
+                  <img src={thumbFor(project)} alt="" aria-hidden="true" className="project-thumb-compact" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = project.images[0]; }} />
                   <span className="project-title-compact">{project.title}</span>
                   {project.soldOut && <span className="project-sold">sold</span>}
                   <Link
@@ -414,7 +424,16 @@ function App() {
   const location = useLocation();
   const direction = location.state?.direction;
   const [isGlitching, setIsGlitching] = useState(false);
-  const [splashDone, setSplashDone] = useState(false);
+  // Splash only on the homepage, and only on the first visit in a browser
+  // session — never on /print/ pages, where people land from Instagram links.
+  const [splashDone, setSplashDone] = useState(() => {
+    if (location.pathname !== '/') return true;
+    try { return sessionStorage.getItem('splashSeen') === '1'; } catch { return false; }
+  });
+  const finishSplash = () => {
+    try { sessionStorage.setItem('splashSeen', '1'); } catch {}
+    setSplashDone(true);
+  };
 
   useEffect(() => {
     const handleClick = (e) => {
@@ -434,12 +453,20 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
-  const [mobileExpandedIds, setMobileExpandedIds] = useState(new Set());
+  // On phones, the homepage opens with every print already shown.
+  const allPrintsOnMobile = () =>
+    typeof window !== 'undefined' && window.innerWidth < 768
+      ? new Set(projects.map(p => p.id))
+      : new Set();
+  const [mobileExpandedIds, setMobileExpandedIds] = useState(() =>
+    location.pathname === '/' ? allPrintsOnMobile() : new Set()
+  );
   const isPrintPage = location.pathname.startsWith('/print/') || location.pathname === '/contact' || location.pathname.startsWith('/checkout') || location.pathname === '/privacy-policy' || location.pathname === '/refund-policy' || location.pathname === '/terms';
   const transitionClass = direction === 'back' ? 'slide-from-left' : 'slide-from-right';
 
   useEffect(() => {
     if (isPrintPage) setMobileExpandedIds(new Set());
+    else if (location.pathname === '/') setMobileExpandedIds(allPrintsOnMobile());
   }, [location.pathname]);
 
   return (
@@ -455,7 +482,7 @@ function App() {
         document.body
       )}
       <div className={isGlitching && !isPrintPage ? 'glitch' : ''}>
-        {!splashDone && <SplashScreen onComplete={() => setSplashDone(true)} />}
+        {!splashDone && <SplashScreen onComplete={finishSplash} />}
         <ScrollToTop />
 
         {/* Page content with slide transition */}
