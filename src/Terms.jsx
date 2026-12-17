@@ -40,7 +40,7 @@ export default function Terms() {
       <div className="contact-section">
         <h2 className="contact-subheading">5. shipping</h2>
         <p className="contact-text" style={{ fontStyle: 'italic' }}>processing time</p>
-        <p className="contact-text">orders are typically dispatched within 3–5 business days of payment confirmation.</p>
+        <p className="contact-text">orders are typically dispatched within 2–3 weeks of payment confirmation. each print is made, signed and packaged to order.</p>
         <p className="contact-text" style={{ fontStyle: 'italic', marginTop: '0.75rem' }}>delivery estimates</p>
         <p className="contact-text">— Australia: 3–10 business days after dispatch</p>
         <p className="contact-text">— International: 10–21 business days after dispatch (varies by destination)</p>

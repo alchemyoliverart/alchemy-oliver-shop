@@ -62,8 +62,9 @@ function shippingFor(region) {
         fixed_amount: { amount: o.amount * 100, currency: 'aud' },
         display_name: o.name,
         delivery_estimate: {
-          minimum: { unit: 'business_day', value: o.days[0] },
-          maximum: { unit: 'business_day', value: o.days[1] },
+          // Printing time (2–3 weeks) plus time in the post.
+          minimum: { unit: 'business_day', value: shop.dispatchDays[0] + o.days[0] },
+          maximum: { unit: 'business_day', value: shop.dispatchDays[1] + o.days[1] },
         },
       },
     })),

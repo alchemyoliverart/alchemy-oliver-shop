@@ -10,6 +10,8 @@
     "4": { "title": "home_grown01", "soldOut": false, "remaining": { "A3": 10, "A2": 10, "A1": 10 } },
     "5": { "title": "oh_poppies_polaroid", "soldOut": false, "remaining": { "A3": 10, "A2": 10, "A1": 10 } }
   },
+  "dispatchDays": [10, 15],
+  "_dispatchNote": "Business days to print, sign and pack before sending (2–3 weeks). Added to each shipping option's transit 'days' for the delivery estimate shown at Stripe checkout.",
   "shipping": {
     "australia": {
       "countries": ["AU"],
